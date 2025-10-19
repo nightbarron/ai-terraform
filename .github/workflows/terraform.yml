@@ -1,0 +1,34 @@
+name: 🤖 AI Terraform Generator + Deploy
+on:
+  issue_comment:  # Trigger khi comment prompt vào Issue!
+    types: [created]
+  workflow_dispatch:  # Manual trigger
+
+jobs:
+  ai-generate:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: 🔍 Extract Prompt from Issue
+      id: prompt
+      run: |
+        PROMPT=$(echo '${{ github.event.comment.body }}' | grep -oP "(?<=```prompt\n).*?(?=```)")
+        echo "prompt<<EOF" >> $GITHUB_OUTPUT
+        echo "$PROMPT" >> $GITHUB_OUTPUT
+        echo "EOF" >> $GITHUB_OUTPUT
+    
+    - name: 🤖 LLM Generate Terraform
+      id: llm
+      uses: xAI/grok-action@v1  # HOẶC OpenAI
+      with:
+        api-key: ${{ secrets.GROK_API_KEY }}
+        prompt: |
+          Dựa trên spec tiếng Việt này, TẠO ĐÚNG 3 files Terraform HOÀN CHỈNH cho AWS LAB:
+          
+          SPEC: ${{ steps.prompt.outputs.prompt }}
+          
+          OUTPUT CHÍNH XÁC format:
+          ---MAIN.TF---
+          ```hcl
+          [FULL main.tf code]
